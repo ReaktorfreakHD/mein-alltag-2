@@ -29,14 +29,15 @@ const cfg=()=>get('cfg')||{};
 const setCfg=p=>merge('cfg',{kind:'cfg'},p);
 
 /* ---------- Farben ---------- */
-const WELT=[['nacht','Nachtblau','#0b1f4b','#d30f51','#a9c4ff'],['wein','Weinrot','#4c1021','#c42b55','#fdb1be'],['himmel','Himmelblau','#b0e1fe','#c2410c','#7ac8f5'],['salbei','Salbeigrün','#c4e2c9','#a8481f','#9dcba6'],['lavendel','Lavendel','#dfd0ff','#a92b72','#c7aff5']];
+const WELT=[['pink','Pink','#fbd3e2','#b84678','#ec9fbd'],['nacht','Nachtblau','#0b1f4b','#d30f51','#a9c4ff'],['wein','Weinrot','#4c1021','#c42b55','#fdb1be'],['himmel','Himmelblau','#b0e1fe','#c2410c','#7ac8f5'],['salbei','Salbeigrün','#c4e2c9','#a8481f','#9dcba6'],['lavendel','Lavendel','#dfd0ff','#a92b72','#c7aff5']];
 /* Eigene Namen im Speicher: Die erste App liegt unter derselben Adresse und benutzt dieselben Schlüssel ohne Vorsatz */
 const store={get(k){try{return localStorage.getItem('alltag-zwei:'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('alltag-zwei:'+k,v)}catch(e){}}};
-function paint(look,mode){const r=document.documentElement;r.dataset.welt=look||'nacht';if(mode&&mode!=='auto')r.dataset.mode=mode;else delete r.dataset.mode;leiste()}
+/* Die Wahl heißt hier "farbe" statt "look": Eine Sicherung aus der ersten App bringt so deren Farbe nicht mit */
+function paint(farbe,mode){const r=document.documentElement;r.dataset.welt=farbe||'pink';if(mode&&mode!=='auto')r.dataset.mode=mode;else delete r.dataset.mode;leiste()}
 function leiste(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle($('top')).backgroundColor}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',leiste);
-paint(store.get('look'),store.get('mode'));
-function repaint(){const c=cfg();store.set('look',c.look||'nacht');store.set('mode',c.mode||'auto');paint(c.look,c.mode)}
+paint(store.get('farbe'),store.get('mode'));
+function repaint(){const c=cfg();store.set('farbe',c.farbe||'pink');store.set('mode',c.mode||'auto');paint(c.farbe,c.mode)}
 
 /* ---------- Zuletzt erledigt ---------- */
 const logs=w=>of('log').filter(x=>x.what===w).sort((a,b)=>b.at-a.at);
@@ -197,7 +198,7 @@ V.mehr=()=>{const n=(k,a,b,f=()=>1)=>{const c=of(k).filter(f).length;return c?pl
   body:`<div class="cols">`+sec('Haushalt',menu([['einkauf','Einkaufsliste',n('shop','Artikel','Artikel',x=>x.on&&!x.done)||'Liste ist leer'],['essensplan','Essensplan',m?`${pl(m,'Tag','Tage')} geplant`:'Noch nichts geplant'],['tiefkuehl','Tiefkühlfach',n('frz','Sache','Sachen')||'Noch leer'],['wartung','Putzen und Wartung',ca?.d?`${esc(ca.x.name)} ${inT(diff(ca.d))}`:'Noch nichts eingetragen'],['projekte','Projekte und Anschaffungen',[n('proj','Projekt','Projekte',x=>x.stage!=='fertig'),n('buy','Anschaffung','Anschaffungen',x=>!x.done)].filter(Boolean).join(', ')||'Nichts offen']]))
   +sec('Steuern',menu([['steuern','Steuerunterlagen',n('steuer','Unterlage','Unterlagen')||'Belege nach Jahren sammeln']]))
   +sec('App',menu([['ansicht','Einstellungen','Farben, Namen, Sicherung']]))+'</div>'}};
-V.ansicht=()=>{const c=cfg(),lk=c.look||'nacht',md=c.mode||'auto';
+V.ansicht=()=>{const c=cfg(),lk=c.farbe||'pink',md=c.mode||'auto';
   return {head:hero('Einstellungen','Farben, Namen und Sicherung.'),
   body:sec('Farben',`<div class="welt">${WELT.map(w=>`<button data-do="look" data-id="${w[0]}" aria-pressed="${w[0]===lk}"><span style="background:${w[2]}"><i style="background:${w[3]}"></i><i style="background:${w[4]}"></i></span>${w[1]}</button>`).join('')}</div>`)
   +sec('Hell oder dunkel',`<div class="chips filter">${[['auto','Wie das Gerät'],['hell','Hell'],['dunkel','Dunkel']].map(m=>`<button class="chip" data-do="mode" data-id="${m[0]}" aria-pressed="${m[0]===md}">${m[1]}</button>`).join('')}</div>`)
@@ -263,7 +264,7 @@ Object.assign(DO,{
   proj(id){const x=get(id);if(x)change(id,{stage:x.stage==='fertig'?'offen':'fertig'},x.stage==='fertig'?`${x.name} ist wieder offen`:`${x.name} ist fertig`)},
   used(id){const x=get(id);if(x)remove(id,`${x.name} verbraucht`)},
   async copy(id,f){const t=String(get(id)?.[f]||'');let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.className='vh';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}toast(ok?'Kopiert':'Kopieren ging nicht. Halte den Finger auf den Text und wähle Kopieren.')},
-  look(k){setCfg({look:k})},mode(k){setCfg({mode:k})},
+  look(k){setCfg({farbe:k})},mode(k){setCfg({mode:k})},
   async backup(){toast('Die Sicherung wird vorbereitet.');let s;try{s=await sicherung()}catch(e){return toast('Die Sicherung hat nicht geklappt. Versuch es gleich noch einmal.')}
     await ausgeben(s.f,'Die Sicherung ist fertig.',()=>{merk('sicherung',Date.now());toast(`Sicherung mit ${pl(s.n,'Eintrag','Einträgen')} erstellt`);draw()})},
   async spaeter(){await merk('ruhe',Date.now()+6048e5);draw()}
