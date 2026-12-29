@@ -21,7 +21,7 @@ html=ersetze(html,'<link rel="stylesheet" href="style.css">','<style>\n'+css+'</
 skript='\n'+js+'\n'
 html=ersetze(html,'<script src="app.js"></script>','<script>'+skript+'</script>')
 html=ersetze(html,'%SKRIPT%','sha256-'+base64.b64encode(hashlib.sha256(skript.encode()).digest()).decode())
-html=ersetze(html,'</body>',f'<!-- mein-alltag-{F} -->\n</body>')
+html=ersetze(html,'</body>',f'<!-- alltag-zwei-{F} -->\n</body>')
 open('index.html','w',encoding='utf-8').write(html)
 open('sw.js','w',encoding='utf-8').write(ersetze(ersetze(sw,'%FASSUNG%',F),'%DATEIEN%',json.dumps(['./']+rest)))
 print('Fassung',F,heute)

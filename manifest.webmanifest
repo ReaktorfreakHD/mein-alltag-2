@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Mein Alltag",
-  "short_name": "Mein Alltag",
+  "name": "Mein Alltag 2",
+  "short_name": "Mein Alltag 2",
   "description": "Persönlicher Alltagsplaner, der ohne Internet läuft.",
   "lang": "de",
   "start_url": "./",

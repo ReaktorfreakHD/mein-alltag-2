@@ -384,7 +384,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){behalten()
 addEventListener('pagehide',()=>behalten());
 
 /*TEILE*/
-$('nav').innerHTML=`<div>${NAV.map(k=>`<a href="#${TABS[k][0]?.[0]||k}">${svg(ICON[k])}${WO[k].replace('Mein Alltag','Start')}</a>`).join('')}</div>`;
+$('nav').innerHTML=`<div>${NAV.map(k=>`<a href="#${TABS[k][0]?.[0]||k}">${svg(ICON[k])}${WO[k].replace('Mein Alltag 2','Start')}</a>`).join('')}</div>`;
 
 /* Das iPhone beendet Apps im Hintergrund: Seite und offene Eingabe eine halbe Stunde lang behalten */
 let back=null;

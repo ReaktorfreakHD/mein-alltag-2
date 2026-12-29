@@ -4,7 +4,7 @@
    daten = Einträge, bilder = Scans und Anhänge, info = letzte Sicherung und Ähnliches. Es gibt keinen Server. */
 const zufall=()=>Date.now().toString(36)+'-'+[...crypto.getRandomValues(new Uint8Array(9))].map(b=>(b%36).toString(36)).join('');
 let idb=null;
-const dbAuf=()=>idb??=new Promise((ok,no)=>{const r=indexedDB.open('mein-alltag',1);
+const dbAuf=()=>idb??=new Promise((ok,no)=>{const r=indexedDB.open('alltag-zwei',1);
   r.onupgradeneeded=()=>{for(const s of ['daten','bilder','info'])r.result.createObjectStore(s)};
   r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();idb=null};d.onclose=()=>{idb=null};ok(d)};
   r.onerror=()=>{idb=null;no(r.error)}});
@@ -12,7 +12,7 @@ const dbAuf=()=>idb??=new Promise((ok,no)=>{const r=indexedDB.open('mein-alltag'
 async function vorgang(s,art,f){for(let n=0;;n++)try{const d=await dbAuf();return await new Promise((ok,no)=>{const t=d.transaction(s,art),st=t.objectStore(s);let r,fehlt=false;
       t.oncomplete=()=>fehlt?no({code:'invalid_argument'}):ok(r?.result);t.onabort=t.onerror=()=>no(t.error||r?.error);r=f(st,()=>{fehlt=true})})}
   catch(e){if(e?.code==='invalid_argument')throw e;if(e?.name==='QuotaExceededError')throw{code:'quota_exceeded'};if(n)throw{code:'unavailable'};idb=null}}
-const funk='BroadcastChannel' in self?new BroadcastChannel('mein-alltag'):null;
+const funk='BroadcastChannel' in self?new BroadcastChannel('alltag-zwei'):null;
 const melden=()=>{funk?.postMessage(1);if(Date.now()-(inf.geaendert||0)>36e5)merk('geaendert',Date.now())};
 const lager={doc:id=>({
   set:async d=>{await vorgang('daten','readwrite',s=>s.put(d,id));melden()},
@@ -51,9 +51,9 @@ const alsText=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 const alsDatei=s=>{const m=/^data:([\w.+-]+\/[\w.+-]+);base64,/.exec(String(s||'').slice(0,160));if(!m)return null;try{const t=atob(s.slice(m[0].length)),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return new Blob([u],{type:m[1]})}catch(e){return null}};
 /* Sicherung: alle Einträge, Bilder und Dateien in einer JSON-Datei. Jede Datei steht in einer eigenen Zeile,
    damit das Einspielen sie einzeln lesen kann und der Speicher vom Handy auch bei vielen Anhängen reicht. */
-async function sicherung(){const e=[...raw].filter(([,d])=>!(d.kind==='scan'&&d.weg)).map(([id,daten])=>({id,daten})),t=[JSON.stringify({app:'Mein Alltag',fassung:2,stand:new Date().toISOString(),eintraege:e}).slice(0,-1)+',"bilder":{\n'];let n=0;
+async function sicherung(){const e=[...raw].filter(([,d])=>!(d.kind==='scan'&&d.weg)).map(([id,daten])=>({id,daten})),t=[JSON.stringify({app:'Mein Alltag 2',fassung:2,stand:new Date().toISOString(),eintraege:e}).slice(0,-1)+',"bilder":{\n'];let n=0;
   for(const i of new Set(e.flatMap(x=>dateien(x.daten)))){const b=await bilder.blob(i);if(b)t.push(new Blob([`${n++?',\n':''}"${i}":"`,await alsText(b),'"']))}
-  return {n:e.length,f:new File([...t,'\n}}'],`mein-alltag-sicherung-${iso(day0())}.json`,{type:'application/json'})}}
+  return {n:e.length,f:new File([...t,'\n}}'],`mein-alltag-2-sicherung-${iso(day0())}.json`,{type:'application/json'})}}
 async function* zeilen(f){let rest=[];const dec=a=>new Blob(a).text();
   for(let o=0;o<f.size;o+=4e6){const u=new Uint8Array(await f.slice(o,o+4e6).arrayBuffer());let s=0;for(let i;(i=u.indexOf(10,s))>=0;s=i+1){rest.push(u.subarray(s,i));yield await dec(rest);rest=[]}rest.push(u.subarray(s))}
   if(rest.length)yield await dec(rest)}

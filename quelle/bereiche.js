@@ -7,7 +7,7 @@ const TABS={
   arbeit:[['urlaub','Urlaub'],['archiv','Archiv'],['anotizen','Notizen'],['lernplan','Lernplan'],['wissen','Fachwissen'],['vorlagen','Vorlagen']],
   mehr:[]
 };
-const WO={start:'Mein Alltag',alltag:'Alltag',haushalt:'Haushalt',finanzen:'Finanzen',arbeit:'Arbeit',mehr:'Mehr'}, UNTER={haushalt:'mehr',ansicht:'mehr',steuern:'mehr'};
+const WO={start:'Mein Alltag 2',alltag:'Alltag',haushalt:'Haushalt',finanzen:'Finanzen',arbeit:'Arbeit',mehr:'Mehr'}, UNTER={haushalt:'mehr',ansicht:'mehr',steuern:'mehr'};
 const NAV=['start','alltag','finanzen','arbeit','mehr'];
 Object.assign(ICON,{
   alltag:ICON.aufgaben,
@@ -30,7 +30,8 @@ const setCfg=p=>merge('cfg',{kind:'cfg'},p);
 
 /* ---------- Farben ---------- */
 const WELT=[['nacht','Nachtblau','#0b1f4b','#d30f51','#a9c4ff'],['wein','Weinrot','#4c1021','#c42b55','#fdb1be'],['himmel','Himmelblau','#b0e1fe','#c2410c','#7ac8f5'],['salbei','Salbeigrün','#c4e2c9','#a8481f','#9dcba6'],['lavendel','Lavendel','#dfd0ff','#a92b72','#c7aff5']];
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* Eigene Namen im Speicher: Die erste App liegt unter derselben Adresse und benutzt dieselben Schlüssel ohne Vorsatz */
+const store={get(k){try{return localStorage.getItem('alltag-zwei:'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('alltag-zwei:'+k,v)}catch(e){}}};
 function paint(look,mode){const r=document.documentElement;r.dataset.welt=look||'nacht';if(mode&&mode!=='auto')r.dataset.mode=mode;else delete r.dataset.mode;leiste()}
 function leiste(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle($('top')).backgroundColor}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',leiste);

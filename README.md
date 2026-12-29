@@ -1,4 +1,6 @@
-# Mein Alltag
+# Mein Alltag 2
+
+Kopie von [Mein Alltag](https://github.com/ReaktorfreakHD/mein-alltag) mit eigenem Speicher. Beide Apps laufen nebeneinander auf demselben Gerät, ohne sich Einträge, Einstellungen oder den Offline-Speicher zu teilen.
 
 Persönlicher Alltagsplaner für den Home-Bildschirm: Aufgaben, Kalender, Listen, Haushalt, Finanzen, Urlaub, Scans.
 
